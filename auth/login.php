@@ -1,0 +1,57 @@
+<?php
+
+require_once __DIR__ . '/../includes/functions.php';
+startAppSession();
+
+if (isset($_SESSION['user_id'])) {
+    redirectTo($_SESSION['role'] === 'admin' ? 'admin/dashboard.php' : 'user/dashboard.php');
+}
+
+$errorMessage = getFlash('auth_error');
+$successMessage = getFlash('auth_success');
+$oldEmail = getFlash('login_email');
+$pageTitle = 'Login Pelanggan';
+require __DIR__ . '/../includes/header.php';
+?>
+<main class="auth-shell">
+    <section class="auth-showcase">
+        <a class="brand-lockup" href="<?php echo e(appUrl('index.php')); ?>">
+            <span class="brand-lockup__icon"><i class="bi bi-mic-fill" aria-hidden="true"></i></span>
+            <span>SINGZO <small>KARAOKE</small></span>
+        </a>
+        <div class="auth-showcase__copy">
+            <span class="eyebrow">Selamat datang kembali</span>
+            <h1>Waktunya<br><span class="text-pink-soft">ambil mikrofon.</span></h1>
+            <p>Masuk untuk memilih ruangan, mengatur jadwal, dan melihat reservasi karaoke kamu.</p>
+        </div>
+        <img class="auth-showcase__art" src="<?php echo e(appUrl('assets/images/karaoke-hero.svg')); ?>" alt="">
+        <div class="auth-showcase__note">Sing It. Feel It.</div>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-form-wrap">
+            <h2>Masuk ke akunmu</h2>
+            <p class="auth-intro">Masukkan email dan password untuk melanjutkan.</p>
+            <?php if ($successMessage) { ?><div class="alert alert-success" role="status" data-auto-dismiss><?php echo e($successMessage); ?></div><?php } ?>
+            <?php if ($errorMessage) { ?><div class="alert alert-danger" role="alert"><?php echo e($errorMessage); ?></div><?php } ?>
+            <form method="post" action="<?php echo e(appUrl('actions/auth_action.php')); ?>" novalidate>
+                <input type="hidden" name="action" value="login">
+                <input type="hidden" name="csrf_token" value="<?php echo e(csrfToken()); ?>">
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" type="email" name="email" id="email" maxlength="100" placeholder="contoh@email.com" value="<?php echo e(is_string($oldEmail) ? $oldEmail : ''); ?>" autocomplete="email" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="password-wrap">
+                        <input class="form-control" type="password" name="password" id="password" placeholder="Masukkan password" autocomplete="current-password" required>
+                        <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Tampilkan password"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+                <button class="button button--pink auth-submit" type="submit">Login <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </form>
+            <p class="auth-switch">Belum punya akun? <a href="<?php echo e(appUrl('auth/register.php')); ?>">Daftar sekarang</a></p>
+            <p class="auth-extra"><a href="<?php echo e(appUrl('auth/admin_login.php')); ?>">Masuk sebagai Admin</a></p>
+        </div>
+    </section>
+</main>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
